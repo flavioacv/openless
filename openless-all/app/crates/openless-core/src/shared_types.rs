@@ -1959,7 +1959,7 @@ fn default_dictation_hotkey_from_legacy(
 }
 
 fn default_working_languages() -> Vec<String> {
-    vec!["简体中文".into()]
+    vec!["Português".into()]
 }
 
 impl Default for UserPreferences {
@@ -2025,7 +2025,7 @@ impl Default for UserPreferences {
             working_languages: default_working_languages(),
             translation_target_language: String::new(),
             chinese_script_preference: ChineseScriptPreference::Auto,
-            output_language_preference: OutputLanguagePreference::Auto,
+            output_language_preference: OutputLanguagePreference::Pt,
             qa_hotkey: default_qa_hotkey(),
             qa_companion_key: default_qa_companion_key(),
             quick_note_hotkey: None,

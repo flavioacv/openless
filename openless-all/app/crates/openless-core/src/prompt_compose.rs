@@ -207,16 +207,16 @@ pub fn context_premise(
         return None;
     }
 
-    let mut lines = vec!["# 上下文".to_string()];
+    let mut lines = vec!["# Contexto".to_string()];
     if !langs.is_empty() {
         lines.push(format!(
-            "用户的工作语言：{}。处理任何文本时请把这一前提带进考虑（识别专名、判定语气、决定写法）。",
-            langs.join("、")
+            "Idioma de trabalho do usuário: {}. Considere este idioma ao processar qualquer texto (termos, tom, ortografia e pontuação).",
+            langs.join(", ")
         ));
     }
     if let Some(name) = app {
         lines.push(format!(
-            "当前前台应用：{name}。请按这个应用的常见沟通风格调整语气——例如邮件类 app 偏正式、聊天类 app 偏口语、IDE / 文档类 app 偏技术或结构化。\u{4E0D}主动加入与用户原意无关的客套话。"
+            "Aplicativo em foco: {name}. Ajuste o tom ao estilo comum desse aplicativo (ex.: e-mail mais formal, chat mais natural, IDE/documentos mais técnico e estruturado), sem adicionar cortesias que não estavam na fala."
         ));
     }
     if let Some(line) = script_line {
