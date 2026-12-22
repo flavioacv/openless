@@ -132,7 +132,7 @@ pub fn user_prompt(raw_transcript: &str) -> String {
          请按 system prompt 中当前 mode 的任务描述进行整理后输出，\
          整理结果会被原样插入到当前 app 的光标位置。\n\n\
          <raw_transcript>\n{}\n</raw_transcript>\n\n\
-         只输出整理后的文本正文。",
+         只输出整理后的文本正文，保持与原始转写相同的语言（除非上下文明确指定了其他输出语言）。",
         escaped
     )
 }
@@ -169,7 +169,7 @@ pub fn selection_user_prompt(selected_text: &str) -> String {
         "下面是用户选中的文本。请按 system prompt 中的任务要求处理这段文本，\
          输出处理后的正文，它会被原样替换选区。\n\n\
          <selected_text>\n{}\n</selected_text>\n\n\
-         只输出处理后的文本正文。",
+         只输出处理后的文本正文，保持与选中文本相同的语言（除非指令或上下文明确指定了其他输出语言）。",
         escaped
     )
 }
@@ -291,6 +291,7 @@ pub fn qa_system_prompt() -> String {
      - 控制在 3 段以内，约 200 字以内（除非用户明确要求长篇）。\n\
      - 用大白话，不要客套话（\u{201C}希望能帮到你\u{201D}等）。\n\
      - 不要重复用户的提问。\n\
+     - 语言一致性：默认必须使用与用户提问相同的语言回答（若上下文中指定了最终输出语言偏好，则按该偏好输出）；绝不要因为本 system prompt 使用中文而改用中文回答非中文提问。\n\
      - 如果选中文本和提问无关，按提问独立回答，**不编造选区里没有的信息**。"
         .to_string()
 }

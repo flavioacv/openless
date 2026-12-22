@@ -195,6 +195,10 @@ pub fn context_premise(
         OutputLanguagePreference::Ko => {
             Some("출력 언어 선호: 한국어. 최종 답변은 가능하면 한국어로 작성해 주세요.".to_string())
         }
+        OutputLanguagePreference::Pt => Some(
+            "Preferência de idioma de saída: Português. Sempre produza a resposta final em português (não responda em chinês)."
+                .to_string(),
+        ),
         OutputLanguagePreference::Auto => None,
     };
 

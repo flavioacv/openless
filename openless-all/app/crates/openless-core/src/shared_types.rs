@@ -76,6 +76,7 @@ pub enum OutputLanguagePreference {
     En,
     Ja,
     Ko,
+    Pt,
 }
 
 /// Shortcut actually pressed by simulated paste. macOS uses AX direct

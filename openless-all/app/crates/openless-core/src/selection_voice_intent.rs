@@ -355,6 +355,7 @@ pub fn infer_selection_voice_translation_target(
         OutputLanguagePreference::Ko => "한국어".to_string(),
         OutputLanguagePreference::ZhCn => "简体中文".to_string(),
         OutputLanguagePreference::ZhTw => "繁體中文".to_string(),
+        OutputLanguagePreference::Pt => "Português".to_string(),
         OutputLanguagePreference::Auto => String::new(),
     }
 }

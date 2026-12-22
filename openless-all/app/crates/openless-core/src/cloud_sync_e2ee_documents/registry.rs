@@ -1055,7 +1055,7 @@ pub fn validate_preference_value(field: &PreferenceField, value: &Value) -> Docu
         ],
         "pipelineMode" => &["traditional", "multimodal"],
         "chineseScriptPreference" => &["auto", "simplified", "traditional"],
-        "outputLanguagePreference" => &["auto", "zhCn", "zhTw", "en", "ja", "ko"],
+        "outputLanguagePreference" => &["auto", "zhCn", "zhTw", "en", "ja", "ko", "pt"],
         "selectionPolishOutputMode" => &["directReplace", "previewConfirm"],
         "selectionVoiceIntentMode" => &["prompt", "auto", "manual", "heuristic"],
         "selectionVoiceManualIntent" => &["question", "edit", "compose"],
