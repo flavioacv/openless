@@ -19,7 +19,8 @@ use crate::types::StylePackChange;
 use crate::{PreferencesStore, StylePack, StylePackStore};
 
 pub const MARKETPLACE_GITHUB_TOKEN_ACCOUNT: &str = "github.oauth_token";
-pub const MARKETPLACE_BASE_URL: &str = "https://apic.openless.top";
+pub const MARKETPLACE_BASE_URL: &str =
+    "https://raw.githubusercontent.com/flavioacv/openless/main/catalog/";
 /// Cloud sync shares the marketplace host but runs on its own listener port;
 /// the sync service owner deploys TLS on this port.
 pub const CLOUD_SYNC_BASE_URL: &str = "https://apic.openless.top:9443";
@@ -285,6 +286,10 @@ impl MarketplaceService {
         })
     }
 
+    fn is_static_github_catalog(&self) -> bool {
+        self.config.base_url.host_str() == Some("raw.githubusercontent.com")
+    }
+
     pub(crate) fn public_url(&self, path: &str) -> Result<reqwest::Url, BackendError> {
         self.config.base_url.join(path).map_err(|_| {
             BackendError::new(
@@ -364,7 +369,11 @@ impl MarketplaceService {
                 "invalid Marketplace pack id",
             ));
         }
-        let url = self.public_url(&format!("packs/{pack_id}/download"))?;
+        let url = if self.is_static_github_catalog() {
+            self.public_url(&format!("packs/{pack_id}.zip"))?
+        } else {
+            self.public_url(&format!("packs/{pack_id}/download"))?
+        };
         let response = self.public_get(url, Duration::from_secs(30)).await?;
         let limit = crate::style_pack_archive::STYLE_PACK_ARCHIVE_MAX_COMPRESSED_BYTES;
         if response
@@ -948,11 +957,26 @@ impl MarketplaceApi for MarketplaceService {
         &self,
         query: MarketplaceQuery,
     ) -> BoxFuture<'static, Result<Vec<MarketplaceListItem>, BackendError>> {
-        let mut url = match self.public_url("packs") {
+        let is_static = self.is_static_github_catalog();
+        let search_filter = query
+            .query
+            .as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(str::to_lowercase);
+        let sort_mode = query
+            .sort
+            .as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(str::to_string);
+        let limit_cap = query.limit;
+
+        let mut url = match self.public_url(if is_static { "index.json" } else { "packs" }) {
             Ok(url) => url,
             Err(error) => return Box::pin(async move { Err(error) }),
         };
-        {
+        if !is_static {
             let mut pairs = url.query_pairs_mut();
             if let Some(query) = query
                 .query
@@ -998,9 +1022,35 @@ impl MarketplaceApi for MarketplaceService {
                     format!("Marketplace list HTTP {}", response.status()),
                 ));
             }
-            response.json().await.map_err(|_| {
+            let mut items: Vec<MarketplaceListItem> = response.json().await.map_err(|_| {
                 BackendError::new(BackendErrorCode::Provider, "parse Marketplace list failed")
-            })
+            })?;
+            if is_static {
+                if let Some(needle) = search_filter.as_deref() {
+                    items.retain(|item| {
+                        item.name.to_lowercase().contains(needle)
+                            || item.description.to_lowercase().contains(needle)
+                            || item.tags.iter().any(|t| t.to_lowercase().contains(needle))
+                            || item.author_login.to_lowercase().contains(needle)
+                    });
+                }
+                match sort_mode.as_deref() {
+                    Some("newest") | Some("recent") => {
+                        items.sort_by(|a, b| b.published_at.cmp(&a.published_at));
+                    }
+                    _ => {
+                        items.sort_by(|a, b| {
+                            b.like_count
+                                .cmp(&a.like_count)
+                                .then_with(|| b.download_count.cmp(&a.download_count))
+                        });
+                    }
+                }
+                if let Some(limit) = limit_cap {
+                    items.truncate(limit as usize);
+                }
+            }
+            Ok(items)
         })
     }
 
@@ -1016,7 +1066,11 @@ impl MarketplaceApi for MarketplaceService {
                     "invalid Marketplace pack id",
                 ));
             }
-            let url = this.public_url(&format!("packs/{pack_id}"))?;
+            let url = if this.is_static_github_catalog() {
+                this.public_url(&format!("packs/{pack_id}.json"))?
+            } else {
+                this.public_url(&format!("packs/{pack_id}"))?
+            };
             let response = this.public_get(url, Duration::from_secs(15)).await?;
             response.json().await.map_err(|_| {
                 BackendError::new(
