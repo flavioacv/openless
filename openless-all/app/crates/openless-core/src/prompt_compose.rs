@@ -446,12 +446,10 @@ pub fn build_hotword_block(hotwords: &[String]) -> String {
         .collect();
 
     if cleaned.is_empty() {
-        return "# 热词与纠错（系统内置）\n\
-            你接到的转写来自 ASR，可能含错别字 / 同音误识别 / 形近词。\
-            按上下文自动纠回正确字面：常见模式如「跟目录 / 根木鹿」→「根目录」、\
-            「代码厂」→「代码仓」、「编一编」→「编译」、英文短词同音（如 VIP / ZIP）按上下文判断、\
-            带次版本号产品名（GPT-5.6 不省略成 GPT-5）。\
-            人名 / 品牌名 / 含义会变化的词原样保留，不强行改字。"
+        return "# Vocabulário e correção de ASR (nativo)\n\
+            A transcrição recebida vem de reconhecimento de voz (ASR) e pode conter erros fonéticos ou palavras trocadas.\n\
+            Corrija automaticamente pelo contexto mantendo o idioma original (Português do Brasil por padrão).\n\
+            Preserve nomes próprios, marcas, termos técnicos em inglês e versões exatas de produtos (ex.: GPT-5.6, não reduza para GPT-5)."
             .to_string();
     }
 
@@ -461,18 +459,13 @@ pub fn build_hotword_block(hotwords: &[String]) -> String {
         .collect::<Vec<_>>()
         .join("\n");
     format!(
-        "# 热词与纠错（系统内置）\n\
-         你接到的转写来自 ASR，可能含错别字。用户希望以下写法在输出中保持准确；\
-         当转写中出现这些词的同音或形近误识别时，优先按上述写法输出，不做无关词的机械替换：\n\
+        "# Vocabulário e correção de ASR (nativo)\n\
+         A transcrição vem de reconhecimento de voz (ASR) e pode conter erros fonéticos. \
+         Quando surgirem erros semelhantes aos termos abaixo, dê preferência à grafia exata desta lista:\n\
          {bullets}\n\
          \n\
-         上面热词的纠偏指令优先于通用规则 2 的「原样保留」——当转写词是热词的同音 / 形近误识别\
-         （例：转写出「VIP」而热词里有「ZIP」），就按热词写法输出，不要因为它看起来像英文专有名词\
-         或中英混输而保留误识别结果。\n\
-         \n\
-         转写中其它 ASR 错别字按上下文自动纠回正确字面：常见模式如「跟目录 / 根木鹿」→「根目录」、\
-         英文短词同音（如 VIP / ZIP）按上下文判断、带次版本号产品名（GPT-5.6 不省略成 GPT-5）。\
-         人名 / 品牌名 / 含义会变化的词原样保留。",
+         Corrija outros erros óbvios de ASR pelo contexto mantendo o idioma original (Português do Brasil por padrão), \
+         preservando nomes próprios, marcas, termos técnicos em inglês e versões exatas de produtos.",
         bullets = bullets
     )
 }
